@@ -1,0 +1,40 @@
+
+generator client {
+  provider = "prisma-client-py"
+  interface = "asyncio"
+  recursive_type_depth = 5
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RecordState {
+  pending
+  retired
+  completed
+}
+
+model Record {
+  id        String     @id 
+  project_name String
+  registry     String
+  vintage      Int
+  quantity     Int
+  serial_number String @unique
+
+  event Event[]
+}
+
+model Event {
+  id        Int     @id @default(autoincrement())
+  state     RecordState @default(pending)
+  timestamp DateTime @default(now())
+
+  @@unique([record_id, state])
+
+
+  record_id String
+  record    Record   @relation(fields: [record_id], references: [id])
+}
